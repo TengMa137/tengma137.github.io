@@ -28,9 +28,14 @@ Weight-only quantization stores weights in a more compact representation. For an
 
 Reducing weight traffic can speed up generation when the backend spends most of its time moving weights. Kernels may also spend time unpacking or dequantizing values. That cost depends on the encoding, hardware, and implementation. An encoding that wins at one batch size or on one backend can lose at another. Measure prompt processing and generation separately and evaluate quality on the intended inputs. [GPTQ](https://arxiv.org/abs/2210.17323) · [AWQ](https://arxiv.org/abs/2306.00978) · [llama-bench](https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md)
 
+<details>
+<summary>Examples of quantization and fine-tuning methods</summary>
+
 - **GPTQ** uses approximate second-order information to quantize weights while limiting layer-output reconstruction error. **AWQ** uses activation statistics to find and protect salient weights through channel scaling. Both illustrate weight-only approaches. [GPTQ](https://arxiv.org/abs/2210.17323) · [AWQ](https://arxiv.org/abs/2306.00978)
 - **SmoothQuant** rescales the input channels and corresponding weights to make activation outliers easier to quantize. It targets eight-bit weights and activations. [SmoothQuant](https://arxiv.org/abs/2211.10438)
 - **QLoRA** freezes a quantized base model and trains small adapters. That saves fine-tuning memory. Quantization-aware training instead includes quantization effects in training so trainable parameters can adapt to them. [QLoRA](https://arxiv.org/abs/2305.14314) · [Quantization-aware training](https://arxiv.org/abs/1712.05877)
+
+</details>
 
 <span id="-quantization-in-llamacpp-practical-methods-and-trade-offs"></span>
 
