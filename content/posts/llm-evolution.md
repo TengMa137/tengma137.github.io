@@ -10,9 +10,19 @@ In my [RAG evaluation](/posts/2026-4-26-agentsystem3/), one pipeline could ask f
 
 ## Architecture changed what a model can carry forward
 
-The 2017 Transformer used attention in an encoder–decoder design for translation. GPT-3 used a decoder-only model and evaluated how task descriptions and examples in its prompt changed performance. That setup made the prefix an input the model could use to adapt its behavior on a particular request. Every additional token also became part of the serving workload. Grouped-query attention, latent attention, and sparse attention address different parts of that cost. [Transformer](https://arxiv.org/abs/1706.03762) · [GPT-3](https://arxiv.org/abs/2005.14165) · [GQA](https://aclanthology.org/2023.emnlp-main.298/) · [DeepSeek-V2](https://arxiv.org/abs/2405.04434) · [DeepSeek-V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)
+The 2017 Transformer used attention in an encoder–decoder design for translation. GPT-3 used a decoder-only model and evaluated how task descriptions and examples in its prompt changed performance. That setup made the prefix an input the model could use to adapt its behavior on a particular request. Every additional token also became part of the serving workload. Later designs reduce how much information the server stores per token or how much of the earlier text each token has to read. [Transformer](https://arxiv.org/abs/1706.03762) · [GPT-3](https://arxiv.org/abs/2005.14165) · [GQA](https://aclanthology.org/2023.emnlp-main.298/) · [DeepSeek-V2](https://arxiv.org/abs/2405.04434) · [DeepSeek-V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)
 
 The important change is visible in the decoder. Attention determines which earlier positions can influence the current one and how their information reaches it. The feed-forward block transforms the current representation. Mixture-of-experts makes that block conditional so different tokens can use different subsets of weights. A model can combine sparse experts with dense attention, or change the attention without using experts. [Switch Transformers](https://jmlr.org/papers/v23/21-0998.html) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437)
+
+```mermaid
+flowchart LR
+    T["Text → token IDs"] --> E["Embeddings"]
+    E --> A["Masked attention"]
+    A --> F["Feed-forward block"]
+    F --> V["Next-token scores"]
+```
+
+Attention and the feed-forward block repeat at each layer. Position information enters through the embeddings or attention, depending on the model.
 
 ## Training gave the model feedback about what to do
 
@@ -28,18 +38,12 @@ ReAct shows the basic loop. Generate an action, execute it in an environment, an
 
 ## A reading path through the changes
 
-| Read for | Start with | What to look for |
+| Question | What changed | Start with |
 |---|---|---|
-| A decoder adapting to examples in a prompt | [GPT-3, 2020](https://arxiv.org/abs/2005.14165) | Which behavior the prefix can elicit from a fixed model |
-| A modern decoder and its training recipe | [Llama 3, 2024](https://arxiv.org/abs/2407.21783) | Where model design, data, and post-training enter the same system |
-| Inspectable training stages | [Olmo 3, 2025](https://arxiv.org/abs/2512.13961) | Which artifacts are available for comparing checkpoints |
-| Different architecture priorities in 2026 | [DeepSeek-V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) and [Gemma 4](https://arxiv.org/abs/2607.02770) | How long-context costs and additional input modalities shape the design |
+| What changed inside the model? | Designs store fewer bytes per token, read fewer positions, or use fewer weights for each token. | [Architecture](/posts/llm-evolution-architecture/) |
+| How are the weights trained? | Training can use written text, worked examples, preferences, and results a program can check. | [Training](/posts/llm-evolution-training/) |
+| Where does inference spend time? | Prompt processing and token generation have different costs. | [Inference](/posts/llm-evolution-inference/) |
+| How does a model's output become an action? | A surrounding program checks the request, runs the tool, and gives its result back to the model. | [Agent harnesses](/posts/llm-evolution-agent-harnesses/) |
 
-The question I want to carry through the series is **where does the information needed for the next decision live, and what does it cost to use it?** It may live in the weights, in the current prefix, or in a source that the harness has to fetch. Those locations lead to different engineering decisions. A useful next experiment for the research agent would compare retrieval expansion on and off with the model, corpus, and reranker held fixed. Measure whether source support improves at the same evidence budget and how many extra calls the improvement costs. The April post compares complete pipelines, which is a starting point for that experiment. [RAG evaluation](/posts/2026-4-26-agentsystem3/)
+For a paper-first reading path, start with [GPT-3](https://arxiv.org/abs/2005.14165), [Llama 3](https://arxiv.org/abs/2407.21783), then [Olmo 3](https://arxiv.org/abs/2512.13961). Compare [DeepSeek-V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) and [Gemma 4](https://arxiv.org/abs/2607.02770) for two 2026 designs.
 
-## Continue through the series
-
-1. [Architecture · What a language model keeps in memory](/posts/llm-evolution-architecture/)
-2. [Training · How a model learns from text, preferences, and outcomes](/posts/llm-evolution-training/)
-3. [Inference · Where time and memory go when a model runs](/posts/llm-evolution-inference/)
-4. [Agent harnesses · What happens between model calls](/posts/llm-evolution-agent-harnesses/)
