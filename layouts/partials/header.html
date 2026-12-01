@@ -1,0 +1,24 @@
+<header class="site-header" data-pagefind-ignore>
+  {{ $activePath := .RelPermalink }}
+  {{ if and (eq .Section "posts") .Params.notebook }}
+    {{ $activePath = "notebooks/" | relLangURL }}
+  {{ end }}
+  <div class="site-header-inner">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <nav class="site-links" aria-label="{{ if eq .Language.Lang "zh" }}主导航{{ else }}Main navigation{{ end }}">
+      {{ range .Site.Menus.main }}
+        <a href="{{ .URL | relLangURL }}"{{ if or ($.IsMenuCurrent "main" .) (hasPrefix $activePath (.URL | relLangURL)) }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{ end }}
+    </nav>
+    <div class="site-controls">
+      <pagefind-modal-trigger placeholder="{{ if eq .Language.Lang "zh" }}搜索{{ else }}Search{{ end }}"></pagefind-modal-trigger>
+      {{ range (default .Site.Home.Translations .Translations) }}
+        <a href="{{ .RelPermalink }}" hreflang="{{ .Language.LanguageCode | default .Language.Lang }}" lang="{{ .Language.LanguageCode | default .Language.Lang }}">{{ if eq .Language.Lang "zh" }}中文{{ else }}English{{ end }}</a>
+      {{ end }}
+      <button id="dark-mode-toggle" class="site-theme-toggle" type="button" aria-label="{{ if eq .Language.Lang "zh" }}切换颜色主题{{ else }}Toggle color theme{{ end }}">
+        <i class="fa-solid fa-adjust" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <pagefind-modal></pagefind-modal>
+</header>

@@ -1,0 +1,17 @@
+{{- $current := . -}}
+{{- $backlinks := slice -}}
+{{- range where .Site.RegularPages "Section" "in" (slice "projects" "notebooks") -}}
+  {{- $prefix := printf "href=%q" $current.RelPermalink -}}
+  {{- $sectionPrefix := printf "href=\"%s#" $current.RelPermalink -}}
+  {{- if or (strings.Contains .Content $prefix) (strings.Contains .Content $sectionPrefix) -}}
+    {{- $backlinks = $backlinks | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with $backlinks }}
+<section class="notebook-backlinks" data-pagefind-ignore>
+  <h2>{{ if eq $current.Language.Lang "zh" }}反向链接{{ else }}Linked from{{ end }}</h2>
+  <ul>
+    {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+  </ul>
+</section>
+{{- end }}

@@ -4,6 +4,8 @@ date: 2025-12-30
 tags:
   - Agent systems
   - AI systems
+linkTitle: Design constraints
+notebook: agents-rag
 ---
 
 <span id="the-gap-between-working-and-holding-up"></span>

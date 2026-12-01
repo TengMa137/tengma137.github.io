@@ -1,0 +1,7 @@
+{{- with resources.Get "css/notebook.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{- end }}
+{{- if not hugo.IsServer }}
+  <link rel="stylesheet" href="{{ "pagefind/pagefind-component-ui.css" | relURL }}">
+  <script type="module" src="{{ "pagefind/pagefind-component-ui.js" | relURL }}"></script>
+{{- end }}

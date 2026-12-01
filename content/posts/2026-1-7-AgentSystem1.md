@@ -5,6 +5,8 @@ tags:
   - Agent system
   - AI in production
   - Framework and toolchain selection
+linkTitle: Choosing an agent framework
+notebook: agents-rag
 ---
 
 In the [previous post](/posts/2025-12-30-agentsystem/), I described how a working agent can run into problems with ingestion, latency, or fallback behavior. The next question is which parts of the system a framework should own.

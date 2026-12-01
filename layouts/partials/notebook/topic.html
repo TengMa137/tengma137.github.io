@@ -1,0 +1,8 @@
+{{- $topic := . -}}
+{{- with .Params.notebook -}}
+  {{- $topic = $.Site.GetPage (printf "/notebooks/%s" .) -}}
+  {{- if not $topic }}{{ errorf "Unknown notebook %q for %s" . $.RelPermalink }}{{ end -}}
+{{- else -}}
+  {{- if not (and (eq .Section "notebooks") .IsPage) }}{{ $topic = false }}{{ end -}}
+{{- end -}}
+{{- return $topic -}}

@@ -1,0 +1,8 @@
+{{ if gt (len .Fragments.Identifiers) 0 }}
+  <aside class="notebook-outline" data-pagefind-ignore aria-label="{{ if eq .Language.Lang "zh" }}本页内容{{ else }}On this page{{ end }}">
+    <details open>
+      <summary>{{ if eq .Language.Lang "zh" }}本页内容{{ else }}On this page{{ end }}</summary>
+      {{ .TableOfContents }}
+    </details>
+  </aside>
+{{ end }}

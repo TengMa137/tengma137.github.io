@@ -1,0 +1,29 @@
+{{ define "title" }}{{ .Title }} · {{ .Site.Title }}{{ end }}
+{{ define "content" }}
+<section class="notebook-grid notebook-landing">
+  {{ partial "notebook/sidebar.html" (dict "topic" . "current" .) }}
+  <article>
+    <header>
+      <h1>{{ .Title }}</h1>
+      <p class="notebook-lead">{{ .Description }}</p>
+    </header>
+    {{ .Content }}
+    <h2>{{ if eq .Language.Lang "zh" }}阅读顺序{{ else }}Reading path{{ end }}</h2>
+    <ol class="notebook-path">
+      {{ range .Params.reading_path }}
+        {{ with $.Site.GetPage . }}
+          <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+        {{ end }}
+      {{ end }}
+    </ol>
+    {{ with .Params.project }}
+      {{ with $.Site.GetPage . }}
+        <h2>Project</h2>
+        <p><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></p>
+      {{ else }}
+        {{ errorf "Unknown project %q in %s" . $.RelPermalink }}
+      {{ end }}
+    {{ end }}
+  </article>
+</section>
+{{ end }}
