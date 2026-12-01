@@ -3,7 +3,7 @@ title: 'Choosing the right Frameworks and tools for Agents'
 date: 2026-01-07
 tags:
   - Agent system
-  - AI in prodcution
+  - AI in production
   - Framework and toolchain selection
 ---
 
@@ -113,7 +113,9 @@ Those records let me inspect whether a search failed, a timeout triggered a retr
 
 The [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-11-25/architecture) defines how hosts connect to servers that expose tools and other capabilities. That can help when applications reuse the same interfaces. The host still needs to decide which identity can perform an action, whether to retry it, and how to represent failures to the model. For a tool used by one small application, I would compare a direct function call with the additional integration boundary.
 
-## Tool Choice Is About Constraints, Not Fashion
+<span id="tool-choice-is-about-constraints-not-fashion"></span>
+
+## What I check before choosing a framework
 
 Across production systems, tools change constantly. Constraints don’t.
 
