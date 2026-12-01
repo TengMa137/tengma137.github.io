@@ -33,6 +33,9 @@ Consider one head reading 16,384 tokens. If an implementation materializes a squ
 
 ![Two data paths for attention. The unfused path writes full score and weight matrices to GPU main memory. The tiled path consumes each score tile inside the kernel and writes the final output.](/images/llm-evolution/flash-attention.svg)
 
+<details>
+<summary>Worked example of the running softmax</summary>
+
 Splitting the score matrix into tiles creates a problem. The softmax denominator for a query depends on all its visible keys. A tile cannot know its final share by looking only at itself. Online softmax carries a running maximum $m$, a denominator $\ell$, and an unnormalized weighted value vector $u$. If a new tile has scores $s_j$ and values $v_j$, set $m'$ to the maximum over the old maximum and the new scores. The previous contributions were expressed relative to $m$. Multiply them by $e^{m-m'}$ to express them relative to $m'$ before adding the new contributions. [Online softmax](https://arxiv.org/abs/1805.02867) · [FlashAttention, Algorithm 1](https://arxiv.org/abs/2205.14135)
 
 {{< math >}}
@@ -54,6 +57,8 @@ Here is a scalar example with two keys per tile. The exponentiated scores are $(
 | Both tiles | Divide by 8 | $16/8=2$ | $172/8=21.5$ |
 
 When the maximum rises from $\log 3$ to $\log 8$, multiply the first row's state by $3/8$ before adding the second tile. The final result is $21.5/2=10.75$, the same result as summing the full row in exact arithmetic. Floating-point kernels can differ slightly through rounding and accumulation order.
+
+</details>
 
 **The milestone was moving fewer bytes.** Tiling and fusion avoid writing the full score or probability matrix to GPU main memory. Kernels may still write partial outputs or row statistics, depending on how they schedule the tiles. Dense attention still computes the interactions allowed by the mask and has quadratic arithmetic in the sequence length. Sparse attention changes which interactions are computed, and PagedAttention changes the layout of the persistent inference cache. All three address different bottlenecks. [FlashAttention](https://arxiv.org/abs/2205.14135) · [FlashAttention-2](https://arxiv.org/abs/2307.08691) · [PagedAttention](https://arxiv.org/abs/2309.06180) · [Part 1](/posts/llm-evolution-architecture/)
 
