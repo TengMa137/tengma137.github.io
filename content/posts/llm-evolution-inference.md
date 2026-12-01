@@ -27,6 +27,36 @@ $$
 
 With 101 output tokens, a 0.6-second time to first token, and a mean interval of 20 milliseconds thereafter, the stream finishes in 2.6 seconds. Cutting those intervals to 10 milliseconds brings it to 1.6 seconds. Cutting first-token delay to 0.3 seconds alone brings it to 2.3 seconds. On a request with just a few output tokens, the first-token delay can dominate. Measure aggregate output tokens per second separately. A configuration that serves more tokens per second under load can still lengthen an individual request's wait.
 
+## FlashAttention · Make the score matrix disappear from GPU main memory
+
+Consider one head reading 16,384 tokens. If an implementation materializes a square array of scores at two bytes per entry, that single array takes 512 MiB. A separate attention-weight array of the same size would take another 512 MiB. Yet each query only needs a weighted average of value vectors. **Why write out the weights if they can be consumed before leaving the chip?** [FlashAttention, 2022](https://arxiv.org/abs/2205.14135)
+
+![Two data paths for attention. The unfused path writes full score and weight matrices to GPU main memory. The tiled path consumes each score tile inside the kernel and writes the final output.](/images/llm-evolution/flash-attention.svg)
+
+Splitting the score matrix into tiles creates a problem. The softmax denominator for a query depends on all its visible keys. A tile cannot know its final share by looking only at itself. Online softmax carries a running maximum $m$, a denominator $\ell$, and an unnormalized weighted value vector $u$. If a new tile has scores $s_j$ and values $v_j$, set $m'$ to the maximum over the old maximum and the new scores. The previous contributions were expressed relative to $m$. Multiply them by $e^{m-m'}$ to express them relative to $m'$ before adding the new contributions. [Online softmax](https://arxiv.org/abs/1805.02867) · [FlashAttention, Algorithm 1](https://arxiv.org/abs/2205.14135)
+
+{{< math >}}
+$$
+\begin{aligned}
+m' &= \max(m,\max_j s_j),\\
+\ell' &= e^{m-m'}\ell + \sum_j e^{s_j-m'},\\
+u' &= e^{m-m'}u + \sum_j e^{s_j-m'}v_j,\\
+o &= u'/\ell' \quad\text{after the last tile.}
+\end{aligned}
+$$
+{{< /math >}}
+
+Here is a scalar example with two keys per tile. The exponentiated scores are $(1,3)$ in the first tile and $(4,8)$ in the second. Their values are $(2,6)$ and $(10,14)$.
+
+| After reading | Scale used | Denominator $\ell$ | Weighted value sum $u$ |
+|---|---:|---:|---:|
+| First tile | Divide by 3 | $4/3$ | $20/3$ |
+| Both tiles | Divide by 8 | $16/8=2$ | $172/8=21.5$ |
+
+When the maximum rises from $\log 3$ to $\log 8$, multiply the first row's state by $3/8$ before adding the second tile. The final result is $21.5/2=10.75$, the same result as summing the full row in exact arithmetic. Floating-point kernels can differ slightly through rounding and accumulation order.
+
+**The milestone was moving fewer bytes.** Tiling and fusion avoid writing the full score or probability matrix to GPU main memory. Kernels may still write partial outputs or row statistics, depending on how they schedule the tiles. Dense attention still computes the interactions allowed by the mask and has quadratic arithmetic in the sequence length. Sparse attention changes which interactions are computed, and PagedAttention changes the layout of the persistent inference cache. All three address different bottlenecks. [FlashAttention](https://arxiv.org/abs/2205.14135) · [FlashAttention-2](https://arxiv.org/abs/2307.08691) · [PagedAttention](https://arxiv.org/abs/2309.06180) · [Part 1](/posts/llm-evolution-architecture/)
+
 ## Follow the bottleneck before choosing an optimization
 
 | Technique | What it changes | What I would measure |
