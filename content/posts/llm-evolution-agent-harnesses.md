@@ -1,7 +1,6 @@
 ---
 title: "LLM Evolution, Part 4 · What happens between model calls"
 date: 2026-12-01
-math: true
 description: "Trace a research agent from a tool request to evidence, and test which parts of the harness improve the outcome."
 ---
 
@@ -34,17 +33,8 @@ The KV cache speeds up reuse of a token prefix. The model's current context cont
 
 Anthropic's 2026 case study describes a planner, generator, and evaluator with structured handoffs. That gives a concrete architecture to examine when work outlives one session. A September 2026 preprint varies planning, action space, and context management in a shared coding harness. Its results support measuring these components separately, including whether context management prevents overflows under a tighter budget. Adding workers also creates another handoff to evaluate. In the research agent, I would check whether workers find independent supporting passages and whether the synthesizer can still resolve each source. [Anthropic harness case study](https://www.anthropic.com/research/harness-design-long-running-apps) · [Harness ablation preprint](https://arxiv.org/abs/2609.20804)
 
-## What I would test next
+## Test whether more evidence helps
 
-The April tables compare full pipelines. They motivate a controlled comparison of Zoom with expansion enabled and disabled. Use the same questions, checkpoint, corpus, reranker, initial candidates, and final evidence token cap. Predefine the allowed additional retrieval calls. Let $s_i^{\mathrm{on}}$ and $s_i^{\mathrm{off}}$ be per-question scores for the same rubric. For a binary score, give one point only when the system answers and its material claims are supported by the cited passages. Record abstentions separately so the reader can see whether the system withheld more answers. The paired mean estimates the change on those questions.
-
-{{< math >}}
-$$
-\bar{\Delta} = \frac{1}{n}\sum_{i=1}^{n}
-  \left(s_i^{\mathrm{on}} - s_i^{\mathrm{off}}\right).
-$$
-{{< /math >}}
-
-With binary support scores, if expansion helps 12 questions and hurts 5 out of 100, the observed change is 7 percentage points. The other 83 contribute zero to that difference. Report the two directions, the abstention rate, and latency at the median and tail. Audit a sample of the judgments against the original passages. To distinguish an benefit of deciding when to expand from the effect of simply searching twice, add a fixed second-pass baseline with the same call allowance and evidence cap. [April evaluation](/posts/2026-4-26-agentsystem3/) · [RAGChecker](https://proceedings.neurips.cc/paper_files/paper/2024/hash/27245589131d17368cccdfa990cbf16e-Abstract.html)
+The April tables compare full pipelines. To test whether the trigger helps, give each question the same starting passages. Compare stopping there, always adding the next five passages, and adding them only when requested. Count supported answers and extra calls in each case. The [paired evaluation plan](/posts/agent-systems-rag-evaluation/) explains what to hold fixed and how to interpret the outcomes.
 
 This is the same question that runs through the series. Architecture determines what the model can carry forward, training shapes what it tends to do, and serving sets the cost of asking again. The harness determines what the model can observe and act on. A useful evaluation shows which of those changes made the outcome better and how much it cost.
