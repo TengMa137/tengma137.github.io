@@ -1,5 +1,5 @@
 ---
-title: "Agent Systems, Part 3 · Did the second search earn its keep?"
+title: "Agent Systems, Part 3 · When does showing more evidence help?"
 date: 2026-12-01
 math: true
 description: "Read a RAG benchmark by separating evidence retrieval, answer support, and the cost of expanding a search."
@@ -7,7 +7,7 @@ description: "Read a RAG benchmark by separating evidence retrieval, answer supp
 
 [Series archive](/archive/agent_systems/) · [Part 2](/posts/agent-systems-delegation/)
 
-A second search finds the right paper. The final answer still cites the wrong paragraph. The retriever improved, the answer did not, and a single end-to-end score leaves those events tangled. In the [April evaluation](/posts/2026-4-26-agentsystem3/), Zoom has a second decision that the flat pipelines lack. It can ask for more evidence. Testing that decision takes a different experiment from ranking the complete pipelines.
+An added passage points to the right paper. The final answer still cites the wrong paragraph. The retriever improved, the answer did not, and a single end-to-end score leaves those events tangled. In the [April evaluation](/posts/2026-4-26-agentsystem3/), Zoom has a second decision that the flat pipelines lack. It can ask for more evidence. Testing that decision takes a different experiment from ranking the complete pipelines.
 
 ## Three places where evidence can disappear
 
@@ -27,9 +27,9 @@ Suppose a methods section is in the top five. A snippet clipped from the start o
 
 The article reports two runs on an Open RAGBench subset over arXiv papers. The first uses no reranker. The second uses a cross-encoder over the top 30 candidates. Within the reranked run, Zoom leads the listed alternatives on Hit@1 (0.88) and judged faithfulness (0.8163). Across Zoom's own two rows, Hit@1 goes from 0.71 to 0.88, while judged faithfulness goes from 0.8283 to 0.8163 and the hallucination score goes from 0.0034 to 0.0170, where lower is better. The article also describes a judge-prompt change. Before attributing differences across runs to reranking, check whether both used the same judge and what else changed. These rows compare configurations. They do not isolate the effect of expansion. [April evaluation](/posts/2026-4-26-agentsystem3/)
 
-## Give the second search a fair test
+## Give the extra passages a fair test
 
-In the April implementation, a model can request expansion, and the harness then appends the next five passages from the reserve beam. Start by testing that trigger. Freeze the question set, corpus snapshot, initial candidates and reserve, reranker, answer model, snippet clipping and packing rules, final evidence-token cap, and grading rubric. Run each question through all three conditions. [April evaluation](/posts/2026-4-26-agentsystem3/)
+In the April implementation, a model can request expansion, and the harness then appends the next five passages from the already ranked list. Start by testing that trigger. Freeze the question set, corpus snapshot, initial candidates and reserve, reranker, answer model, snippet clipping and packing rules, final evidence-token cap, and grading rubric. Run each question through all three conditions. [April evaluation](/posts/2026-4-26-agentsystem3/)
 
 | Condition | Allowed search | What a comparison can tell us |
 |---|---|---|
