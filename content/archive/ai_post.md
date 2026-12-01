@@ -3,53 +3,26 @@ title: "AI & Machine Learning"
 date: 2025-05-09
 ---
 
-Machine Learning
-======
-<details><summary>Theory</summary>
-<br>
+<span id="machine-learning"></span>
 
-[Supervised Learning EP1 - A Recap of Classical ML Models](/posts/2023-7-14-ml/) 
-<br>
+## Machine learning and generative models
 
-[Supervised Learning EP2 - Walk through Deep Learning Models](/posts/2023-10-10-dl/)
-<br>
+- [Classical machine learning recap](/posts/2023-7-14-ml/)
+- [Introduction to deep learning](/posts/2023-10-10-dl/)
+- [Variational autoencoders](/posts/2023-12-31-vae/)
+- [Diffusion probabilistic models](/posts/2024-3-14-ddpm/)
 
-[Generative AI - Varience Autoencoder](/posts/2023-12-31-vae/)
-<br>
+## Language model architecture and serving
 
-[Generative AI - Diffusion Probabilistic Models](/posts/2024-3-14-ddpm/)
-<br>
+- [Transformer attention walkthrough](/posts/2023-10-10-dl/#transformer)
+- [KV cache and attention efficiency](/posts/2024-5-30-kvcache/)
+- [Inference from a systems perspective](/posts/2025-8-18-llmsys/)
+- [Model compression for local deployment](/posts/2025-7-28-compressllm/)
 
-</details>
-<br>
+## Applications and agent systems
 
-<details><summary>Large Language Model</summary>
-<br>
-
-[LLMs Inference speed up EP1 - kv cache](/posts/2024-5-30-kvcache/)
-<br>
-
-[LLM Compression](/posts/2025-7-28-compressllm/)
-<br>
-
-[LLMs Inference speed up EP2 - A system perspective](/posts/2025-8-18-llmsys/)
-<br>
-
-
-</details>
-<br>
-
-<details><summary>LLM Applciation and Agent System</summary>
-<br>
-
-[Local Chatbot - talk with LLMs locally](/posts/2024-4-4-chatbot/)
-<br>
-
-[AI Agents for Production - lessons learned](/posts/2025-12-30-agentsystem/)
-<br>
-
-[Choosing the right Frameworks and tools for Agents](/posts/2026-1-7-agentsystem2/)
-<br>
-
-</details>
-<br>
+- [Build a local chatbot](/posts/2024-4-4-chatbot/)
+- [Designing agent systems under production constraints](/posts/2025-12-30-agentsystem/)
+- [Choosing agent frameworks and tools](/posts/2026-1-7-agentsystem1/)
+- [Building AI Agent Systems · Case study](/posts/2026-3-15-agentsystem2/)
+- [Evaluating RAG Pipelines · What actually helped](/posts/2026-4-26-agentsystem3/)
