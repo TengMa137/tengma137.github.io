@@ -17,20 +17,20 @@ A harness is the code that runs the loop. It decides which context and tools the
 
 ## A worked trace from a research question to a citation
 
-This is a reconstruction of the design described in the March and April posts. The example uses a generic research question and illustrates the flow without claiming a particular recorded run. [March case study](/posts/2026-3-15-agentsystem2/) · [April evaluation](/posts/2026-4-26-agentsystem3/)
+This example draws on the March and April designs. It illustrates how a final synthesis step could use exact evidence spans. [March case study](/posts/2026-3-15-agentsystem2/) · [April evaluation](/posts/2026-4-26-agentsystem3/)
 
 | Step | What the model contributes | What the harness can record |
 |---|---|---|
 | Find candidates | It reads a question about an experimental method and sees a small map of likely paper sections. | Deterministic retrieval produces candidate section IDs and scores. |
 | Ask for evidence | The visible snippet gives the result but omits the evaluation conditions. The model requests the methods section. | The harness validates the section ID, fetches the permitted text, and records the source span. |
 | Check sufficiency | The model gets the new observation and can answer, request another passage within the budget, or report a gap. | The harness records the evidence returned and enforces the call limit. |
-| Cite | The synthesis call uses the relevant text and source ID. | The source ID can be resolved to the passage. A reviewer can check whether it supports the claim. |
+| Cite | The harness could supply the synthesis call with the relevant text and source ID. | The source ID can be resolved to the passage. A reviewer can check whether it supports the claim. |
 
 A tool schema can constrain the shape of the request. That helps the harness parse it. A valid section ID still leaves a question about whether the section answers the research question. Both checks matter, and each requires different evidence.
 
 ## Keep the state that another call can use
 
-The KV cache speeds up reuse of a token prefix. The model's current context contains the selected tokens for one call. The shared store holds source IDs and passages that survive individual calls or worker sessions. In the March case, a worker can hand back citations and the synthesizer can reopen passages. That means context compaction can shorten the conversation while preserving a way to recover the source. It can still drop a qualifier if the final call receives a summary and never reopens the passage. [KV cache](/posts/2024-5-30-kvcache/) · [March case study](/posts/2026-3-15-agentsystem2/) · [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)
+The KV cache speeds up reuse of a token prefix. The model's current context contains the selected tokens for one call. The shared store holds source IDs and passages that survive individual calls or worker sessions. In the March implementation, workers logged source IDs. The synthesis call received worker summaries and a document catalog. In a design that supplies original spans at synthesis, the source IDs could help recover a qualifier that compaction removes. [Synthesis inputs](https://github.com/TengMa137/localAgent/blob/7c3e30945c3c460702d24a34622cc40d9dc93064/run_agents.py#L302-L313) [KV cache](/posts/2024-5-30-kvcache/) · [March case study](/posts/2026-3-15-agentsystem2/) · [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)
 
 Anthropic's 2026 case study describes a planner, generator, and evaluator with structured handoffs. That gives a concrete architecture to examine when work outlives one session. A September 2026 preprint varies planning, action space, and context management in a shared coding harness. Its results support measuring these components separately, including whether context management prevents overflows under a tighter budget. Adding workers also creates another handoff to evaluate. In the research agent, I would check whether workers find independent supporting passages and whether the synthesizer can still resolve each source. [Anthropic harness case study](https://www.anthropic.com/research/harness-design-long-running-apps) · [Harness ablation preprint](https://arxiv.org/abs/2609.20804)
 
