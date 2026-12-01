@@ -1,0 +1,16 @@
+{{ define "title" }}{{ .Title }} · {{ .Site.Title }}{{ end }}
+{{ define "content" }}
+<section class="notebook-grid">
+  {{ with partial "notebook/topic.html" . }}
+    {{ partial "notebook/sidebar.html" (dict "topic" . "current" $) }}
+  {{ end }}
+  {{ partial "notebook/outline.html" . }}
+  <article>
+    <header>
+      <h1>{{ .Title }}</h1>
+      <p class="notebook-lead">{{ .Description }}</p>
+    </header>
+    {{ .Content }}
+  </article>
+</section>
+{{ end }}

@@ -1,5 +1,5 @@
 baseURL = "https://tengma137.github.io/"
-title = "Welcome"
+title = "Matt’s Engineering Notes"
 theme = "hugo-coder"
 languageCode = "en"
 defaultContentLanguage = "en"
@@ -17,7 +17,6 @@ pagerSize = 6
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
-
   [markup.highlight]
     noClasses = false
 
@@ -166,16 +165,10 @@ weight = 4
 url = "https://www.linkedin.com/in/matt-teng-ma-73170321b/"
 
 [[params.social]]
-name = "Medium"
-icon = "fa-brands fa-medium fa-2x"
-weight = 5
-url = "https://medium.com/@johndoe"
-
-[[params.social]]
 name = "RSS"
 icon = "fa-solid fa-rss fa-2x"
 weight = 6
-url = "https://myhugosite.com/index.xml"
+url = "/index.xml"
 rel = "alternate"
 type = "application/rss+xml"
 
@@ -183,8 +176,13 @@ type = "application/rss+xml"
 languageName = "EN"
 
 [[languages.en.menu.main]]
-name = "About"
+name = "Notebooks"
 weight = 1
+url = "notebooks/"
+
+[[languages.en.menu.main]]
+name = "About"
+weight = 4
 url = "about/"
 
 [[languages.en.menu.main]]
@@ -205,30 +203,20 @@ url = "archive/"
 
 [languages.zh]
 languageName = "ZH"
-title = "我的网站"
+title = "Matt 的工程笔记"
+languageCode = "zh-CN"
 
 [languages.zh.params]
-author = "张三"
-info = "法外狂徒"
-description = "这是我的个人网站"
+author = "Matt"
+description = "关于 AI、机器人与软件的工程笔记"
 keywords = "博客,开发者,技术,个人"
 
 [[languages.zh.menu.main]]
-name = "张三"
+name = "笔记"
 weight = 1
-url = "about/"
+url = "notebooks/"
 
 [[languages.zh.menu.main]]
 name = "博客"
 weight = 2
 url = "posts/"
-
-[[languages.zh.menu.main]]
-name = "项目"
-weight = 3
-url = "projects/"
-
-[[languages.zh.menu.main]]
-name = "归档"
-weight = 5
-url = "archive/"

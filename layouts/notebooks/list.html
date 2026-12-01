@@ -1,0 +1,14 @@
+{{ define "title" }}{{ .Title }} · {{ .Site.Title }}{{ end }}
+{{ define "content" }}
+<section class="notebook-index">
+  <h1>{{ .Title }}</h1>
+  <div class="notebook-tiles">
+    {{ range .RegularPages.ByTitle }}
+      <article>
+        <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+        <p>{{ .Description }}</p>
+      </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

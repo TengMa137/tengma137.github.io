@@ -6,6 +6,9 @@ tags:
   - Retrieval Augmented Generation
   - RAG Evaluation
   - Context Engineering
+linkTitle: Evaluating RAG pipelines
+notebook: agents-rag
+translationKey: rag-evaluation
 ---
 
 A retriever can find the right section and still send the answer model a snippet that omits the result. That distinction became important when I evaluated the [research agent](/posts/2026-3-15-agentsystem2/) on questions about papers. I wanted to know which pipeline found the right evidence, which produced a supported answer, and what the extra work cost.

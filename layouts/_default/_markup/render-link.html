@@ -1,0 +1,14 @@
+{{- $href := .Destination -}}
+{{- $external := findRE "^(https?:)?//" (lower $href) -}}
+{{- if and (not $external) (findRE "(?i)\\.md(#.*)?$" $href) -}}
+  {{- $target := urls.Parse $href -}}
+  {{- with .Page.GetPage $target.Path -}}
+    {{- $href = .RelPermalink -}}
+    {{- with $target.Fragment -}}
+      {{- $href = printf "%s#%s" $href (anchorize .) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- errorf "Cannot resolve Markdown link %q at %s" $href $.Position -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} class="external-link" target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>

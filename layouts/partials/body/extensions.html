@@ -10,3 +10,9 @@
   mermaid.initialize({ startOnLoad: true });
 </script>
 {{- end }}
+
+{{- if partial "notebook/topic.html" . }}
+  {{- with resources.Get "js/notebook.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}
+{{- end }}

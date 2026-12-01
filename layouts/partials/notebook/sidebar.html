@@ -1,0 +1,18 @@
+{{- $current := .current -}}
+<aside class="notebook-sidebar" data-pagefind-ignore>
+  <details class="notebook-navigation" open>
+    <summary>{{ if eq $current.Language.Lang "zh" }}阅读顺序{{ else }}Reading path{{ end }}</summary>
+    <nav aria-label="{{ if eq $current.Language.Lang "zh" }}笔记目录{{ else }}Notebook contents{{ end }}">
+      <a href="{{ .topic.RelPermalink }}"{{ if eq $current.RelPermalink .topic.RelPermalink }} aria-current="page"{{ end }}>{{ .topic.LinkTitle }}</a>
+      <ol>
+        {{ range .topic.Params.reading_path }}
+          {{ with $current.Site.GetPage . }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $current.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>
+          {{ else }}
+            {{ errorf "Unknown reading path entry %q in %s" . $.topic.RelPermalink }}
+          {{ end }}
+        {{ end }}
+      </ol>
+    </nav>
+  </details>
+</aside>

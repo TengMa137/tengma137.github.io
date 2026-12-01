@@ -1,0 +1,44 @@
+{{ define "content" }}
+<section class="notebook-home">
+  <header class="notebook-intro">
+    <h1>{{ .Title }}</h1>
+    <div>{{ .Content }}</div>
+  </header>
+
+  <div class="notebook-home-grid">
+    {{ with .Site.GetPage "/notebooks" }}
+      <section>
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <div class="notebook-tiles">
+          {{ range .RegularPages.ByTitle }}
+            <article>
+              <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+              <p>{{ .Description }}</p>
+            </article>
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+    {{ with .Site.GetPage "/projects/research-agent" }}
+      <section>
+        <h2><a href="{{ "projects/" | relLangURL }}">Projects</a></h2>
+        <div class="notebook-tiles">
+          <article>
+            <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+            <p>{{ .Description }}</p>
+          </article>
+        </div>
+      </section>
+    {{ end }}
+  </div>
+
+  <section class="notebook-recent">
+    <h2>{{ if eq .Language.Lang "zh" }}最近更新{{ else }}Recent notes{{ end }}</h2>
+    <ul>
+      {{ range first 5 (where .Site.RegularPages.ByDate.Reverse "Section" "posts") }}
+        <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time></li>
+      {{ end }}
+    </ul>
+  </section>
+</section>
+{{ end }}

@@ -5,6 +5,8 @@ tags:
   - AI Agent system
   - Retrieval Augmented Generation
   - Context Engineering
+linkTitle: Research agent case study
+notebook: agents-rag
 ---
 
 I built a local agent to answer questions over papers, webpages, and books. One decision shaped the design: a worker should be able to find a passage and leave a reference that I can inspect after its tool session ends. This post follows that decision through routing, shared retrieval, and the final report. The diagram follows the runner’s explicit objective-list path in the [March 15 implementation](https://github.com/TengMa137/localAgent/tree/7c3e30945c3c460702d24a34622cc40d9dc93064).
