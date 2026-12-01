@@ -5,7 +5,7 @@ math: true
 description: "Derive next-token loss and trace how modern language models learn from demonstrations, comparisons, and executable feedback."
 ---
 
-[Series archive](/archive/llm_evolution/) · [Part 1 · Architecture](/posts/llm-evolution-architecture/)
+[Series in the AI archive](/archive/ai_post/#llm-evolution) · [Part 1 · Architecture](/posts/llm-evolution-architecture/)
 
 A coding assistant can complete an unfinished function, follow a request to change it, or run a test and revise its patch. Each response can come from the same kind of decoder. The difference is partly in what its training rewarded and partly in what its runtime lets it observe. To understand a modern training recipe, follow the evidence available at each stage. The first stage sees written continuations. For the supervised-learning setup, see [the earlier primer](/posts/2023-7-14-ml/). Later stages may see demonstrations, choices between responses, or the result of executing an action.
 

@@ -5,7 +5,7 @@ math: true
 description: "Separate prompt processing, token streaming, cache allocation, and the compute a system spends solving a task."
 ---
 
-[Series archive](/archive/llm_evolution/) · [Part 2 · Training](/posts/llm-evolution-training/)
+[Series in the AI archive](/archive/ai_post/#llm-evolution) · [Part 2 · Training](/posts/llm-evolution-training/)
 
 In the [April RAG runs](/posts/2026-4-26-agentsystem3/), Zoom spent more time retrieving evidence than the flat lexical baseline. At the serving layer there are several ways that time could accumulate. A larger prompt costs more to process, a longer answer takes more decoding steps, and a retrieve-more loop can add both calls to the model and calls to the index. To improve the system, start with the clock you want to move.
 

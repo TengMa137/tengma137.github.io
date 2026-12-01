@@ -4,7 +4,7 @@ date: 2026-12-01
 description: "A reading map from decoder architecture and training to inference and tool-using systems."
 ---
 
-[Series archive](/archive/llm_evolution/)
+[Series in the AI archive](/archive/ai_post/#llm-evolution)
 
 In my [RAG evaluation](/posts/2026-4-26-agentsystem3/), one pipeline could ask for more evidence before writing an answer. The model generated a retrieval request. The surrounding program ran it and supplied the result in a new call. That one extra call raises four questions. What can fit in the model's context? What teaches it when to call a tool? What does another call cost? And what decides whether it can run?
 
