@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="394" viewBox="0 0 800 394" role="img" aria-labelledby="title description">
+<title id="title">Where the attention matrix goes</title>
+<desc id="description">Two data paths compare a materialized attention matrix with tiled attention. In the tiled path, score tiles are consumed inside the kernel instead of being written as full matrices.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#516c86"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#142d47">
+<rect x="1" y="1" width="798" height="392" rx="12" fill="#f5f8fc" stroke="#d6e0e9"/>
+<text x="31" y="43" font-size="25" font-weight="700">Materialized attention</text>
+<text x="31" y="71" font-size="17" >A straightforward unfused implementation</text>
+<rect x="31" y="91" width="157" height="63" rx="12" fill="#e3f0ff" stroke="#d6e0e9"/><text x="109.5" y="117" font-size="20" text-anchor="middle" font-weight="700">Read Q, K, V</text><text x="109.5" y="141" font-size="16" text-anchor="middle">GPU main memory</text>
+<path d="M188 123H220" fill="none" stroke="#516c86" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="224" y="91" width="218" height="63" rx="12" fill="#fae9e9" stroke="#d6e0e9"/><text x="333" y="117" font-size="20" text-anchor="middle" font-weight="700">Write intermediates</text><text x="333" y="141" font-size="16" text-anchor="middle">Full matrices in HBM</text>
+<path d="M442 123H473" fill="none" stroke="#516c86" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="478" y="91" width="286" height="63" rx="12" fill="#e3f0ff" stroke="#d6e0e9"/><text x="621" y="117" font-size="20" text-anchor="middle" font-weight="700">Mix the values</text><text x="621" y="141" font-size="16" text-anchor="middle">Write final output to HBM</text>
+<path d="M30 181H770" stroke="#d6e0e9"/>
+<text x="31" y="224" font-size="25" font-weight="700">FlashAttention</text>
+<text x="31" y="252" font-size="17" >A fused kernel consumes each tile while it is on-chip</text>
+<rect x="31" y="273" width="157" height="63" rx="12" fill="#e3f0ff" stroke="#d6e0e9"/><text x="109.5" y="299" font-size="20" text-anchor="middle" font-weight="700">Load input tiles</text><text x="109.5" y="323" font-size="16" text-anchor="middle">GPU main memory</text>
+<path d="M188 305H220" fill="none" stroke="#516c86" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="224" y="273" width="218" height="63" rx="12" fill="#dcf3e8" stroke="#d6e0e9"/><text x="333" y="299" font-size="20" text-anchor="middle" font-weight="700">Score and update</text><text x="333" y="323" font-size="16" text-anchor="middle">Rescale running statistics</text>
+<path d="M442 305H473" fill="none" stroke="#516c86" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="478" y="273" width="286" height="63" rx="12" fill="#e3f0ff" stroke="#d6e0e9"/><text x="621" y="299" font-size="20" text-anchor="middle" font-weight="700">Write normalized output</text><text x="621" y="323" font-size="16" text-anchor="middle">Final result in HBM</text>
+<text x="31" y="365" font-size="17" >HBM is the GPU’s high-bandwidth main memory.</text>
+</g></svg>
