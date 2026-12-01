@@ -6,17 +6,9 @@ tags:
   - AI systems
 ---
 
-I have built agents that looked ready in a demo and still needed work before I could explain their behavior under real workloads. The examples below changed what I look for before calling an agent ready to use.
+<span id="the-gap-between-working-and-holding-up"></span>
 
-### The Gap Between “Working” and “Holding Up”
-
-Discussions about AI agents often start with prompts, tools, memory, or reasoning loops. In my projects, I also had to explain how the system behaved as its data and workload changed.
-
-Once users arrive, the questions change.  
-Where does the data come from? How often does it change? What happens when the model is slow, expensive, or simply wrong?
-
-The failures that took me longest to diagnose were recurring and easy to miss in a demo.
-
+A small schema change triggered a full index rebuild in one of my agent projects. Embeddings were regenerated more often than I expected, cold starts became common, and requests slowed down. The agent looked ready in a demo. Operating it taught me to ask what a change will invalidate and how much work the system will have to repeat.
 
 ### System Design Matters More Than Agent Intelligence
 
@@ -24,8 +16,7 @@ One shift that changed how I approach agents was moving from asking *how smart t
 
 An agent system is rarely just an LLM call. It’s a pipeline that starts long before inference and continues after a response is generated. Data needs to be ingested, transformed, stored, retrieved, and served reliably. Each stage introduces its own constraints.
 
-In one project, the agent logic worked well. The problem appeared upstream: embeddings were regenerated far more frequently than expected. Cold starts became common, latency spiked, and a small schema change triggered a full reprocessing job. In this incident, the bottleneck was upstream of the model. I now check which changes invalidate an index and how much work a rebuild will repeat before I tune the agent loop.
-
+I now check what invalidates an index and how much a rebuild repeats before tuning the agent loop.
 
 ### Cost and Latency Are Design Inputs
 
@@ -65,6 +56,8 @@ Was a failure caused by retrieval? By prompting? By the model? Or by the underly
 In my local agent project, a prompt change increased fallback behavior on some inputs while latency and costs stayed stable. It took time to understand because those aggregate measures could not distinguish a normal completion from a fallback. I would now record the prompt version, the route taken, and the terminal outcome at the request level, then replay affected inputs before attributing the difference to the model. The [research-agent case study](/posts/2026-3-15-agentsystem2/) follows a tool result through continuation and synthesis.
 
 
+<span id="building-ai-systems-is-a-long-game"></span>
+
 ### Change Is Inevitable — Make It Safe
 
 AI systems evolve constantly. Prompts change, models are replaced, embeddings are regenerated, and retrieval logic improves. Each of these changes can silently degrade user experience if rolled out carelessly. The ability to deploy gradually, compare versions, and roll back quickly often matters more than the improvement itself.
@@ -87,12 +80,3 @@ Once a system is live, people will use it in ways you didn’t expect. I treat m
 Even highly automated systems involve people somewhere in the loop. Someone reviews failures, handles escalations, or corrects outputs.
 
 Designing those human touchpoints intentionally is far better than discovering them during an incident.
-
-
-### Building AI Systems Is a Long Game
-
-AI systems change over time. Data drifts, user expectations evolve, and edge cases accumulate.
-
-A system that can’t evolve safely eventually becomes brittle, no matter how impressive it looked at launch. Shipping is only the beginning. The real challenge is operating and evolving the system over time.
-
-Building an AI agent is easy. Building a resilient AI system is much harder.
