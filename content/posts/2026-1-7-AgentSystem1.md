@@ -7,16 +7,9 @@ tags:
   - Framework and toolchain selection
 ---
 
+In the [previous post](/posts/2025-12-30-agentsystem/), I described how a working agent can run into problems with ingestion, latency, or fallback behavior. The next question is which parts of the system a framework should own.
 
-In the last post, I focused on why most AI agent demos struggle in production. This one addresses the next question teams ask once they accept those constraints:
-
-**What frameworks, retrieval methods, and abstractions should we actually use?**
-
-I questioned myself a lot when building my first agent system. The honest answer is still inconvenient:
-
-**It depends on the system you’re trying to run, not the tools you like, or the blog posts you’ve read.**
-
-It’s a way to reason about *tradeoffs* - and to recognize when an abstraction is helping versus when it’s just hiding complexity. 
+When I was choosing a framework for my first agent, I wanted to see which code became simpler and where it became harder to trace a decision. A small task that can run with either design gives me a way to make that comparison.
 
 ## Agents Are Just Systems of LLM Calls
 
@@ -27,84 +20,55 @@ Mechanically, an agent system is just coordinated LLM calls with shared context,
 
 ## Writing Your Own Agent Loop vs Using a Framework
 
-A few hundred lines of Python can suffice to implement the core pieces (model calls, a reasoning loop, and tool execution, optionally with memory/state control) and give you deep insight into how agents work under the hood. The core logic of an agent is just a controlled loop over reasoning and actions, and it's perfectly fine for a small amount of users or just learning concepts.
+A small loop can teach the mechanics: call the model, validate a proposed tool request, execute an allowed call, return the observation, and stop at an answer or a budget limit. Shipping that loop also means owning retries, cancellation, continuing interrupted work, and traces.
 
-Frameworks, on the other hand, earn their keep once complexity compounds - multiple tools, retries, parallelism, observability, structured outputs, or multi-agent coordination. They trade transparency for speed and consistency.
-In practice, the trade-off looks like this:
-- Custom agent loop: Maximum control and debuggability, at the cost of more upfront effort and ongoing maintenance. You own the failure modes, but you also understand them deeply.
-- Agent framework: Faster time-to-demo and shared infrastructure, but with opinionated abstractions that can obscure control flow and make edge cases harder to reason about.
-
-A custom loop forces you to confront what actually breaks: where tokens are wasted, how retries amplify cost, and how small prompt changes ripple through the system. Even if you later adopt a framework, building a minimal agent once gives you a mental model most teams never quite develop - and a sharper sense of what frameworks truly provide versus what they hide.
-
+Test the same task in both designs. Give the agent a read-only lookup tool and return a timeout on its first call. Check whether you can tell which request failed, how many retries occurred, and why the run stopped. Then interrupt the run after a recorded result and test how it resumes. A framework earns its place when it handles such paths in a way you can inspect and maintain.
 
 ## Comparing Popular Agent Framework Styles
 
-Most agent frameworks differ less in *capability* than in *philosophy*. They all wrap the same primitives - model calls, tools, state, and control flow, but make very different tradeoffs about how explicit those pieces should be. At a high level:
+Packages differ in which parts of that loop they expose as first-class abstractions. A graph can make possible transitions explicit. If a node asks the model to choose an edge, repeated runs can still take different paths. Inspect the trace and the stored state to see what the framework can replay.
 
-* **LangChain-style frameworks** optimize for velocity and ecosystem breadth. They make it easy to wire models, tools, and memory together, but often at the cost of opaque control flow.
-* **Graph- or DAG-based systems** make state transitions explicit. You do more upfront design, but you get predictability, debuggability, and replayability.
-* **Planner-heavy / auto-agent approaches** maximize autonomy, letting the model decide what to do next with minimal orchestration. These are powerful for demos and research, but brittle in production.
+<span id="agent-framework-comparison-real-world-by-2025"></span>
 
-Frameworks are rarely the bottleneck. Misunderstanding what they abstract away usually is.
+### Agent Framework Comparison
 
-### Agent Framework Comparison (Real-World, by 2025)
+The table is a guide to what to try. The linked documentation was checked in December 2026. Record the package release and model provider when repeating the checks.
 
-| Framework               | Style / Philosophy             | Strengths                                                  | Tradeoffs                                      | Typical Use                                       |
-| ----------------------- | ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
-| **LangChain**           | Chain & agent abstractions     | Huge ecosystem, fast prototyping, broad model/tool support | Control flow can be implicit and hard to trace | Prototyping, internal tools, early-stage products |
-| **LangGraph**           | Explicit state machine / graph | Deterministic execution, resumability, production-friendly | More upfront design, less “plug-and-play”      | Complex workflows, long-running agents            |
-| **LlamaIndex**          | Data-centric agent framework   | Strong RAG, indexing, retrieval primitives                 | Agent logic less flexible than LangChain       | Knowledge-heavy apps, enterprise RAG              |
-| **PydanticAI**          | Typed, schema-first agents     | Strong structure, validation, predictable outputs          | Less flexible for exploratory agents           | Production systems, tool-heavy backends           |
-| **CrewAI**              | Role-based multi-agent         | Simple mental model, good demos, fast setup                | Coordination logic can get implicit            | Personal projects, agent “teams”, experiments     |
-| **AutoGen**             | Conversational multi-agent     | Flexible agent-to-agent interaction                        | Hard to reason about, non-deterministic        | Research, simulations, experimentation            |
-
----
-
-Teams could use more than one framework - a minimal loop or LangGraph-style core for production paths, and a higher-level framework for experimentation and iteration.
-
-
-Here’s a reorganized version that **keeps the substance**, **reduces table fatigue**, and pushes the reader toward clearer mental models. I’ve collapsed tables into bullets where pattern recognition matters, and kept **one table per section only where it genuinely helps**.
-
+| Framework | Documented abstraction | What I would test |
+|---|---|---|
+| [LangChain](https://docs.langchain.com/oss/python/langchain/agents) | Tool-using agents and middleware | Can I trace the selected tool and intercept failures at the boundary I need? |
+| [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence) | Graph state and checkpointing | What does a resumed run replay, and which actions need deduplication? |
+| [LlamaIndex Workflows](https://developers.llamaindex.ai/python/llamaagents/workflows/) | Event-driven steps | Can I carry source IDs through retrieval and synthesis? |
+| [Pydantic AI](https://pydantic.dev/docs/ai/core-concepts/output/) | Typed outputs and validation | What happens when the returned object fails validation, and how is the retry bounded? |
+| [CrewAI](https://docs.crewai.com/en/concepts/crews) | Roles, tasks, and process choices | Can I trace which agent owned an incomplete handoff? |
+| [AutoGen AgentChat](https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/teams.html) | Team patterns and termination | Can I reproduce the stop reason when participants disagree or repeat themselves? |
 
 ## Retrieval Is Task-Specific, Not Vector-by-Default
 
-One of the most common production mistakes is treating embeddings as the default retrieval solution. They aren’t.
+I pick a retrieval baseline from the kind of input and evidence a task needs. An exact record lookup and a question that paraphrases a paper are different search problems.
 
-Retrieval is a *systems design problem*, not a modeling one. Different tasks demand different primitives, and forcing everything through a vector index usually makes systems slower, noisier, and harder to debug. Here are some example use cases:
-
-| Search Target / Task Type                    | Best Retrieval Method         | Why                                              |
+| Search Target / Task Type                    | Baseline to test         | Why                                              |
 | -------------------------------------------- | ----------------------------- | ------------------------------------------------ |
 | Code search                                  | Lexical (BM25, trigrams)      | Token-level precision and symbol matching matter |
 | Exact record lookup                          | SQL / key-value               | Deterministic, cheap, predictable                |
 | Structured entities (users, orders, configs) | SQL + indexes                 | Clear schema, no semantic ambiguity              |
-| Metadata filtering                           | SQL / column filters          | Faster and more accurate than embeddings         |
+| Metadata filtering                           | SQL / column filters          | Applies a declared predicate         |
 | Log / trace search                           | Lexical + time filters        | Ordering and exact matches dominate              |
 | FAQ / doc QA                                 | Embeddings                    | Semantic similarity helps recall                 |
 | Natural-language to data                     | Hybrid (filters + embeddings) | Structure first, semantics second                |
 | Long-form research                           | Hybrid + reranking            | Balance recall and precision                     |
-| Mixed or unknown queries                     | Hybrid                        | Safest default in production                     |
+| Mixed or unknown queries                     | Hybrid                        | Compare recall and added latency with simpler baselines                     |
 
-Robust systems usually start with **deterministic retrieval**, layer in semantic search only where it clearly helps, and then reconcile results with ranking or filtering. This approach is cheaper, faster, and far more debuggable than “vector-everything” pipelines.
+My starting point is the cheapest baseline that can recover the evidence, then a comparison on representative queries. The [paper QA evaluation](/posts/2026-4-26-agentsystem3/) reports how lexical, vector, hybrid, and hierarchical variants performed on one corpus.
 
 
 ### RAG Pipelines Are a Spectrum, Not a Pattern
 
-Retrieval-augmented generation isn’t a single recipe - it’s a set of tradeoffs between simplicity, precision, and control.
-
-Most production systems evolve along this path:
-
-* **Simple RAG** (embed → retrieve → prompt)
-  Fast to build, easy to demo, but noisy and opaque.
-* **Filtered RAG** (metadata filters + retrieval)
-  Adds precision, requires schema discipline.
-* **Hybrid RAG** (lexical + embeddings + reranking)
-  More moving parts, but significantly better quality and debuggability.
-* **Multi-stage RAG** (iterative retrieval + reasoning)
-  High recall, high latency, usually reserved for research or complex workflows.
+Add each stage for a reason you can measure. Metadata filters help scope a search. Hybrid retrieval can recover different candidates from lexical and vector paths. Reranking can improve where a useful candidate appears. A second retrieval pass can recover missing evidence at an additional latency and token cost. For each change, keep a record of what entered the candidate set and which spans reached the model.
 
 ### Databases Are Part of the Retrieval Design
 
-Here the table actually earns its place, because it maps constraints to reasonable defaults:
+These are starting points for evaluating a storage choice:
 
 | Context                           | Reasonable Choice   |
 | --------------------------------- | ------------------- |
@@ -123,13 +87,13 @@ The goal isn’t picking the “best” database up front. It’s choosing somet
 
 Once agents and RAG systems leave notebooks, **observability becomes part of the architecture**, not an afterthought.
 
-Every popular framework already emits OpenTelemetry traces. That means you have three realistic options:
+Check the installed framework and provider for trace coverage. OpenTelemetry defines [GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), and exporters and integrations still differ in what they emit. I would run one successful call and one failing tool call, then inspect the emitted spans and whether sensitive prompt or tool data can be omitted.
 
 ### Monitoring & Evaluation Approaches
 
 | Observation Backend         | Examples                            | Strengths                      | Tradeoffs                | When It Makes Sense     |
 | --------------------------- | ----------------------------------- | ------------------------------ | ------------------------ | ----------------------- |
-| **Framework-native**        | LangSmith, LlamaIndex Observability | Zero-friction, framework-aware | Framework lock-in        | Single-framework stacks |
+| **Framework-native**        | LangSmith, LlamaIndex Observability | Framework-specific views | Framework lock-in        | Single-framework stacks |
 | **Framework-agnostic**      | Langfuse, Helicone, W&B             | Cross-framework visibility     | Integration effort       | Mixed agent stacks      |
 | **OTel-compatible backend** | Jaeger, Grafana Tempo, Honeycomb    | Vendor-neutral, infra-native   | Lowest-level abstraction | Mature platforms        |
 ---
@@ -142,17 +106,12 @@ Orthogonally, you can add custom evaluation metric as needed. At minimum, you wa
 * latency and token usage
 * failure and retry paths
 
-Without this, you’re tuning blind. With it, many “agent problems” turn out to be simple retrieval or prompt issues.
+Those records let me inspect whether a search failed, a timeout triggered a retry, or the model received evidence and left it unused.
 
 
 ## MCP Is a Coordination Tool, Not an Intelligence Upgrade
 
-Model Context Protocol (MCP) is best understood as a boundary: a contract between agents and tools.
-
-It shines when multiple agents share tooling, when execution must be clearly separated from reasoning, or when tools evolve independently. It’s overkill for tightly scoped systems where simplicity and latency dominate. 
-
-Like most abstractions, MCP solves coordination problems - not reasoning problems.
-
+The [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-11-25/architecture) defines how hosts connect to servers that expose tools and other capabilities. That can help when applications reuse the same interfaces. The host still needs to decide which identity can perform an action, whether to retry it, and how to represent failures to the model. For a tool used by one small application, I would compare a direct function call with the additional integration boundary.
 
 ## Tool Choice Is About Constraints, Not Fashion
 
@@ -169,5 +128,5 @@ Good tools make these constraints explicit and manageable. Bad ones hide them un
 The goal isn’t to pick the “best” framework or RAG pipeline. It’s to pick ones that fail in ways you can understand, debug, and recover from.
 
 
----
-In the next post, I’ll walk through a concrete experiment: building a local agent with retrieval, monitoring, and evaluation that fits *my* constraints - not a generic benchmark.
+
+The [local research-agent case study](/posts/2026-3-15-agentsystem2/) shows what I chose for one system and where the framework sat in the loop.
