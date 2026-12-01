@@ -69,6 +69,8 @@ With terminal rewards alone, each sampled token in a completion gets the same ou
 
 GRPO compares completions sampled for the same prompt. In the illustration the mean is 0.25, so the centered scores are 0.75 and −0.25. With four zeros, centering gives the group no relative reward signal. These are the centered rewards shown before normalization. The full method uses group normalization, a clipped objective, and a KL penalty in the DeepSeekMath formulation. The formula above describes the basic policy-gradient mechanism. [DeepSeekMath, §4](https://arxiv.org/abs/2402.03300)
 
+**LoRA** is a way to adapt a checkpoint to a new task. Keep the original weights fixed and train small low-rank updates in selected layers. [LoRA paper](https://arxiv.org/abs/2106.09685)
+
 ## What changes when the agent learns from a trace?
 
 In a research agent, a terminal reward might say only that the final claim lacked support. A useful execution trace can show the difference between three causes. The correct paper never appeared in the candidate set, the right passage reached the model and was ignored, or a compaction step dropped a condition required for the claim. Those traces suggest changes at different layers. They also depend on what the harness records. **A trace is evidence about what happened in a particular run. Turning it into training data requires a judgment about what should have happened.** [March research-agent case study](/posts/2026-3-15-agentsystem2/) · [SWE-Gym, ICML 2025](https://proceedings.mlr.press/v267/pan25g.html)
@@ -81,7 +83,8 @@ In a research agent, a terminal reward might say only that the final claim lacke
 | Model weights | A new checkpoint trained on selected demonstrations, comparisons, or rewarded trajectories | Whether it generalizes to held-out inputs and harnesses. SWE-Gym supplies runnable repository tasks and publishes agent trajectories. [SWE-Gym](https://proceedings.mlr.press/v267/pan25g.html) |
 | The harness | A revised loop rule, such as reopening original evidence after a summary | Whether the change helps at a comparable budget, with the model checkpoint held fixed. [Recursive Harness Self-Improvement, 2026 preprint](https://arxiv.org/abs/2607.15524) |
 
-### Where the recursion enters
+<details>
+<summary>How researchers test revisions to the harness</summary>
 
 A harness can use failed traces to propose a change, evaluate the candidate, and use an accepted revision to produce the next round of traces and candidate changes. In a particular design, the agent that proposes changes may itself inherit the revised harness. That is the recursive step. Keep the evaluator, holdout tasks, and authority to promote a version outside the candidate's control so the scores remain comparable across rounds.
 
@@ -97,6 +100,8 @@ flowchart TD
 
 
 STOP studied an improver program that modifies its own scaffolding around a language model. The Darwin Gödel Machine preprint studied self-modifying coding agents whose candidate revisions were evaluated on benchmarks. A 2026 preprint on Recursive Harness Self-Improvement iterates a prompt-level specification of the loop and reports improvements on 30 synthetic machine-learning research tasks. These experiments show improvements in particular scaffolds or harnesses under defined evaluation. Whether improvements transfer to a different workload, survive repeated holdout checks, or feed back into stronger model weights are separate questions. [STOP](https://arxiv.org/abs/2310.02304) · [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954) · [Recursive Harness Self-Improvement](https://arxiv.org/abs/2607.15524)
+
+</details>
 
 ## What I would test next
 
