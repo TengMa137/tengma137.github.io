@@ -6,22 +6,9 @@ tags:
   - AI systems
 ---
 
-Over the past year I’ve seen many impressive AI agent demos, and built a few myself. They reason, call tools, and coordinate with other agents. Most of them work well in notebooks or recorded demos.
+<span id="the-gap-between-working-and-holding-up"></span>
 
-Very few hold up once they become part of a real system.
-
-This post isn’t a guide or checklist. It’s a reflection on what I’ve learned while trying to run agent-based systems under real-world constraints rather than controlled experiments.
-
-
-### The Gap Between “Working” and “Holding Up”
-
-Discussions about AI agents often start with prompts, tools, memory, or reasoning loops. Those pieces matter, but they’re rarely what determines whether a system survives real usage.
-
-Once users arrive, the questions change.  
-Where does the data come from? How often does it change? What happens when the model is slow, expensive, or simply wrong?
-
-Most failures aren’t dramatic. They’re subtle, recurring, and hard to explain. I’ve seen many fail because the surrounding system wasn’t designed carefully.
-
+A small schema change triggered a full index rebuild in one of my agent projects. Embeddings were regenerated more often than I expected, cold starts became common, and requests slowed down. The agent looked ready in a demo. Operating it taught me to ask what a change will invalidate and how much work the system will have to repeat.
 
 ### System Design Matters More Than Agent Intelligence
 
@@ -29,17 +16,13 @@ One shift that changed how I approach agents was moving from asking *how smart t
 
 An agent system is rarely just an LLM call. It’s a pipeline that starts long before inference and continues after a response is generated. Data needs to be ingested, transformed, stored, retrieved, and served reliably. Each stage introduces its own constraints.
 
-In one project, the agent logic worked well. The problem appeared upstream: embeddings were regenerated far more frequently than expected. Cold starts became common, latency spiked, and a small schema change triggered a full reprocessing job. Nothing was wrong with the reasoning loop. The system around it simply wasn’t designed for the workload.
-
-That experience reshaped how I think about agent systems.  
-Most problems appear before the model ever sees a token.
-
+I now check what invalidates an index and how much a rebuild repeats before tuning the agent loop.
 
 ### Cost and Latency Are Design Inputs
 
 In demos, cost is invisible. In real systems, it quickly becomes impossible to ignore.
 
-Token usage accumulates faster than intuition suggests. A slightly longer prompt, an additional tool call, and the system becomes both slower and more expensive. Larger models may improve quality, but only until latency becomes unacceptable. Additional reasoning steps may help, but they also compound unpredictably.
+Token usage accumulates faster than intuition suggests. A longer prompt adds input tokens. A tool call can add a network round trip, more tokens, and another model invocation. I care about how often that extra work changes the answer and how often the request exceeds its latency budget.
 
 There isn’t a single correct tradeoff, but ignoring the tradeoff entirely is usually the mistake.
 
@@ -50,9 +33,7 @@ Estimating cost early, separating latency-sensitive paths from offline work, and
 
 One uncomfortable realization I’ve had more than once is that some problems don’t need an agent at all.
 
-Some of the most stable systems I’ve seen and worked with relied heavily on classical information retrieval, deterministic ranking, and simple heuristics. LLMs were used sparingly, often only at the final step where language generation actually added value, e.g. replacing a multi-step agent loop with structured retrieval followed by a constrained generation step reduced both cost and latency, and the system became much easier to debug.
-
-LLMs are powerful tools. Production systems often benefit from restraint.
+In one system, I replaced a multi-step loop with structured retrieval and a constrained generation step. That reduced cost and latency in that workflow and made the retrieval path easier to inspect. The question I now ask before adding another model call is what evidence that call can obtain or what decision it can improve.
 
 
 ### Data Work Dominates Everything Else
@@ -63,7 +44,7 @@ User behavior is noisy, feedback is biased, and logs are incomplete. Before any 
 
 When fine-tuning is introduced, it also adds operational complexity: models must be served reliably, compared against previous versions, and rolled back when necessary.
 
-The difficult part isn’t training. It’s trusting the data enough to act on it.
+In practice, I spend the early work deciding which evidence is good enough to train on and which examples should stay available for evaluating the next version.
 
 
 ### Observability Turns Guessing Into Learning
@@ -72,10 +53,10 @@ Without observability, teams end up guessing.
 
 Was a failure caused by retrieval? By prompting? By the model? Or by the underlying data changing?
 
-Real systems need visibility into latency, cost, retrieval quality, outputs, and user feedback. Not to chase perfect metrics, but to understand what is actually happening. In my local agent project, I made a prompt change that looked harmless. Latency and costs stayed stable, but the change subtly increased fallback behavior for certain inputs. Without tracing and structured output metrics, it took time to understand what had happened.
+In my local agent project, a prompt change increased fallback behavior on some inputs while latency and costs stayed stable. It took time to understand because those aggregate measures could not distinguish a normal completion from a fallback. I would now record the prompt version, the route taken, and the terminal outcome at the request level, then replay affected inputs before attributing the difference to the model. The [research-agent case study](/posts/2026-3-15-agentsystem2/) follows a tool result through continuation and synthesis.
 
-The system was still “working”, but it had stopped telling us when quality degraded.
 
+<span id="building-ai-systems-is-a-long-game"></span>
 
 ### Change Is Inevitable — Make It Safe
 
@@ -91,7 +72,7 @@ Core system paths benefit from constrained outputs, versioned prompts, and predi
 
 ### Users Will Surprise You
 
-Once a system is live, people will use it in ways you didn’t expect. Prompt injection, malformed inputs, and unusual usage patterns are normal, not edge cases. Guardrails and validation aren’t bureaucratic overhead — they’re part of building a reliable system.
+Once a system is live, people will use it in ways you didn’t expect. I treat malformed inputs and unexpected tool requests as paths worth testing. Scope checks on actions and validation of tool arguments give me a place to handle those cases predictably.
 
 
 ### Humans Never Fully Disappear
@@ -99,12 +80,3 @@ Once a system is live, people will use it in ways you didn’t expect. Prompt in
 Even highly automated systems involve people somewhere in the loop. Someone reviews failures, handles escalations, or corrects outputs.
 
 Designing those human touchpoints intentionally is far better than discovering them during an incident.
-
-
-### Building AI Systems Is a Long Game
-
-AI systems change over time. Data drifts, user expectations evolve, and edge cases accumulate.
-
-A system that can’t evolve safely eventually becomes brittle, no matter how impressive it looked at launch. Shipping is only the beginning. The real challenge is operating and evolving the system over time.
-
-Building an AI agent is easy. Building a resilient AI system is much harder.
