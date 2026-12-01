@@ -5,7 +5,7 @@ math: true
 description: "Follow one decoder step to see what RoPE, grouped-query attention, latent attention, sparse attention, and expert routing change."
 ---
 
-[Series archive](/archive/llm_evolution/) · [Overview](/posts/llm-evolution/)
+[Series in the AI archive](/archive/ai_post/#llm-evolution) · [Overview](/posts/llm-evolution/)
 
 Suppose a model is about to generate the first token of its answer after reading a long paper. It has already processed the paper once. How much of that computation does it carry into the next step? How much does it have to consult again? Those two questions go a long way toward explaining how the decoder evolved after GPT-3.
 

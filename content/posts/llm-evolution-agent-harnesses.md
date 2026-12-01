@@ -4,7 +4,7 @@ date: 2026-12-01
 description: "Trace a research agent from a tool request to evidence, and test which parts of the harness improve the outcome."
 ---
 
-[Series archive](/archive/llm_evolution/) · [Part 3 · Inference](/posts/llm-evolution-inference/)
+[Series in the AI archive](/archive/ai_post/#llm-evolution) · [Part 3 · Inference](/posts/llm-evolution-inference/)
 
 In the [April RAG evaluation](/posts/2026-4-26-agentsystem3/), Zoom could ask for more evidence when its first pass left the answer under-supported. That decision is a small example of agency. The model proposes what to do next, the surrounding program decides whether and how to do it, and the result can change the next model call. The design question is where to put the judgment calls and where to keep the steps predictable.
 
