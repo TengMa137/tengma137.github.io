@@ -25,6 +25,10 @@ Exact terms such as a method name or a mathematical symbol can make lexical sear
 
 ## The recorded comparisons
 
+In the run with a reranker, Zoom put a labeled result first on 88% of queries, compared with 86% for flat lexical search. In the recorded timing comparison, Zoom averaged 16.0 seconds end to end and lexical search averaged 4.7 seconds. The runs compare complete pipelines.
+
+**Hit@1** is how often the first result is labeled relevant. **Recall@5** is the share of labeled evidence recovered in the first five results.
+
 The first evaluation used 100 queries, `k=5`, an LLM judge, and no reranker. The tables reproduce the recorded scores. The article does not record enough configuration to reproduce these runs exactly. In particular, keep the dataset revision and question IDs, candidate-list IDs, answer and judge model versions, judge prompt, judge normalization, and evidence-token cap with a rerun.
 
 | Pipeline | Hit@1 | Recall@5 | MRR | NDCG@5 | Correctness | Faithfulness | Hallucination |
@@ -53,7 +57,7 @@ Across the two Zoom rows, Hit@1 rose from 0.71 to 0.88. Judged faithfulness fell
 
 The first retry behavior replaced the initial evidence when the model judged it insufficient. I saw cases where the right paper was already present, but its visible excerpt omitted a detail. Replacing those nodes sent the search away from an otherwise useful lead.
 
-The revised pipeline keeps the first five ranked nodes. If the model requests more evidence, the harness appends the next five ranked nodes from the reserve beam. It then prepares the combined evidence within the configured context window. The design preserves a good lead when a first excerpt is incomplete. An added passage can also introduce noise, or compete for space when the context is packed. The tables above leave both consequences open.
+The revised pipeline keeps the first five ranked nodes. If the model requests more evidence, the harness appends up to five more nodes from the already ranked list. It then prepares the combined evidence within the configured context window. The design preserves a good lead when a first excerpt is incomplete. An added passage can also introduce noise, or compete for space when the context is packed. The tables above leave both consequences open.
 
 ```mermaid
 flowchart TD
