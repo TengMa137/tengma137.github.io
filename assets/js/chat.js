@@ -77,6 +77,8 @@
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
       link.textContent = typeof source.heading === 'string' && source.heading.trim()
         ? source.heading : url.pathname;
       item.append(link);
