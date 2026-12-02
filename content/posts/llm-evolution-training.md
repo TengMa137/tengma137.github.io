@@ -1,6 +1,7 @@
 ---
 title: "LLM Evolution, Part 2 · How a model learns from text, preferences, and outcomes"
-date: 2026-12-01
+date: 2026-08-19
+publishDate: 2026-12-01
 math: true
 description: "Derive next-token loss and trace how modern language models learn from demonstrations, comparisons, and executable feedback."
 ---

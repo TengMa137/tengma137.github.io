@@ -1,6 +1,7 @@
 ---
 title: "Agent Systems, Part 2 · When should a lead agent delegate?"
-date: 2026-12-01
+date: 2026-11-09
+publishDate: 2026-12-01
 math: true
 description: "Compare a single agent, a fixed workflow, and a lead agent with workers using task structure and measured costs."
 ---

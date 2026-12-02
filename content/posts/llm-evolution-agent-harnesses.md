@@ -1,6 +1,7 @@
 ---
 title: "LLM Evolution, Part 4 · What happens between model calls"
-date: 2026-12-01
+date: 2026-10-24
+publishDate: 2026-12-01
 description: "Trace a research agent from a tool request to evidence, and test which parts of the harness improve the outcome."
 ---
 

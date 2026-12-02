@@ -1,6 +1,7 @@
 ---
 title: "LLM Evolution, Part 3 · Where time and memory go when a model runs"
-date: 2026-12-01
+date: 2026-09-09
+publishDate: 2026-12-01
 math: true
 description: "Separate prompt processing, token streaming, cache allocation, and the compute a system spends solving a task."
 ---
