@@ -1,6 +1,7 @@
 ---
 title: "Agent Systems, Part 1 · From prompt engineering to loop engineering"
-date: 2026-12-01
+date: 2026-10-01
+publishDate: 2026-12-01
 description: "Trace a research question through tool calls, observations, and stopping rules."
 ---
 

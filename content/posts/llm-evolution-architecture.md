@@ -1,6 +1,7 @@
 ---
 title: "LLM Evolution, Part 1 · What a language model keeps in memory"
-date: 2026-12-01
+date: 2026-07-28
+publishDate: 2026-12-01
 math: true
 description: "Follow one decoder step to see what RoPE, grouped-query attention, latent attention, sparse attention, and expert routing change."
 ---

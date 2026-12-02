@@ -1,7 +1,8 @@
 ---
 title: 论文问答中的检索评估
 description: 研究智能体的检索结果与证据质量。
-date: 2026-12-01T00:00:00+01:00
+date: 2026-05-30
+publishDate: 2026-12-01T00:00:00+01:00
 notebook: agents-rag
 translationKey: rag-evaluation
 ---

@@ -1,6 +1,7 @@
 ---
 title: "How LLMs evolved from GPT-3 to agent systems"
-date: 2026-12-01
+date: 2026-07-06
+publishDate: 2026-12-01
 description: "A reading map from decoder architecture and training to inference and tool-using systems."
 ---
 

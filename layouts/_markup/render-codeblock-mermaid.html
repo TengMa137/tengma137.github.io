@@ -1,3 +1,7 @@
-<div class="mermaid">
-{{- .Inner | safeHTML }}
-</div>
+<figure class="markdown-diagram">
+  <div class="diagram-viewport" role="region" aria-label="{{ if eq .Page.Language.Lang "zh" }}流程图{{ else }}Diagram{{ end }}" tabindex="0" hidden></div>
+  <details>
+    <summary>{{ if eq .Page.Language.Lang "zh" }}查看图表源代码{{ else }}Diagram source{{ end }}</summary>
+    <pre><code>{{ .Inner }}</code></pre>
+  </details>
+</figure>

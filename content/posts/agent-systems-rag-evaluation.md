@@ -1,6 +1,7 @@
 ---
 title: "Agent Systems, Part 3 · When does showing more evidence help?"
-date: 2026-12-01
+date: 2026-11-26
+publishDate: 2026-12-01
 math: true
 description: "Read a RAG benchmark by separating evidence retrieval, answer support, and the cost of expanding a search."
 ---
